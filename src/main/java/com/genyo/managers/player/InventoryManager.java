@@ -3,7 +3,6 @@ package com.genyo.managers.player;
 import com.genyo.events.entity.EntityDeathEvent;
 import com.genyo.events.network.ItemDesyncEvent;
 import com.genyo.managers.Managers;
-import com.genyo.mixin.accessor.AccessorBundlePacket;
 import com.genyo.utils.math.timer.CacheTimer;
 import com.genyo.utils.math.timer.Timer;
 import com.google.common.collect.Lists;
@@ -13,11 +12,9 @@ import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
-import net.minecraft.network.packet.s2c.play.BundleS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket;
 import net.minecraft.screen.ScreenHandler;
@@ -62,20 +59,8 @@ public class InventoryManager {
             slot = packet.slot();
         }
 
-        // retarded packets from grim we can ignore
-        if (event.packet instanceof BundleS2CPacket packet)
-        {
-            List<Packet<?>> allowedBundle = new ArrayList<>();
-            for (Packet<?> packet1 : packet.getPackets())
-            {
-                if (packet1 instanceof ScreenHandlerSlotUpdateS2CPacket)
-                {
-                    continue;
-                }
-                allowedBundle.add(packet1);
-            }
-            ((AccessorBundlePacket) packet).setIterable(allowedBundle);
-        }
+        // Leave bundled slot updates intact so vanilla can reconcile the
+        // local inventory with the server, including manual offhand swaps.
 
         if (event.packet instanceof ScreenHandlerSlotUpdateS2CPacket packet)
         {
